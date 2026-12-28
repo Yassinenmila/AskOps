@@ -1,14 +1,16 @@
 
 import uuid
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, TYPE_CHECKING
 
 from sqlalchemy import ForeignKey, Text, DateTime
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from app.models.users.model import User
 
 from app.core.database import Base
+
+if TYPE_CHECKING:
+    from app.models.users.model import User
 
 
 class Query(Base):
@@ -50,5 +52,6 @@ class Query(Base):
     )
 
     user: Mapped["User"] = relationship(
+        "User",
         back_populates="queries"
     )
