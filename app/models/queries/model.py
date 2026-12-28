@@ -6,6 +6,7 @@ from typing import Any
 from sqlalchemy import ForeignKey, Text, DateTime
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from app.models.users.model import User
 
 from app.core.database import Base
 
