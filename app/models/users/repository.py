@@ -45,3 +45,10 @@ class UserRepository:
         await self.db.delete(user)
 
         await self.db.flush()
+
+
+    async def get_all(self):
+        result = await self.db.execute(
+            select(User).order_by(User.created_at.desc())
+        )
+        return result.scalars().all()

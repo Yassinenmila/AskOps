@@ -1,8 +1,13 @@
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.users.model import User
 from app.models.users.repository import UserRepository
-from app.core.security import hash_password, verify_password, create_access_token
+from app.core.security import (
+    hash_password,
+    verify_password,
+    create_access_token
+)
 
 
 class AuthService:
@@ -13,7 +18,7 @@ class AuthService:
 
     async def register(self, email: str, password: str):
 
-        # 1. Vérifier si l'utilisateur existe
+        # 1. Vérifier si l'utilisateur existe déjà
         existing_user = await self.repository.get_by_email(email)
 
         if existing_user:
@@ -26,7 +31,8 @@ class AuthService:
         user = User(
             email=email,
             hashed_password=hashed_password,
-            is_active=True
+            is_active=True,
+            role="USER"
         )
 
         try:
@@ -38,9 +44,10 @@ class AuthService:
             await self.db.rollback()
             raise
 
-        # 4. Générer le token
+        # 4. Générer le JWT
         token = create_access_token(
-            data={"sub": str(user.id)}
+            data={"sub": str(user.id)},
+            roles=[user.role]
         )
 
         return {
@@ -60,12 +67,14 @@ class AuthService:
         if not verify_password(password, user.hashed_password):
             raise ValueError("Email ou mot de passe incorrect")
 
+        # 3. Vérifier si le compte est actif
         if not user.is_active:
             raise ValueError("Ce compte est désactivé")
 
-        # 3. Générer le token
+        # 4. Générer le JWT
         token = create_access_token(
-            data={"sub": str(user.id)}
+            data={"sub": str(user.id)},
+            roles=[user.role]
         )
 
         return {

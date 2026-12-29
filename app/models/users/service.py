@@ -25,16 +25,16 @@ class UserService:
         password: str
     ) -> UserResponse:
 
-        # Vérifier si l'email existe déjà
+        # 1. Vérifier si l'email existe déjà
         existing_user = await self.repository.get_by_email(email)
 
         if existing_user:
             raise ValueError("Cet email est déjà utilisé.")
 
-        # Hasher le mot de passe
+        # 2. Hasher le mot de passe
         hashed_password = password_hash.hash(password)
 
-        # Créer l'utilisateur
+        # 3. Créer l'utilisateur
         user = User(
             email=email,
             hashed_password=hashed_password
@@ -56,9 +56,37 @@ class UserService:
         user_id: UUID
     ) -> UserResponse:
 
+        # 1. Rechercher l'utilisateur
         user = await self.repository.get_by_id(user_id)
 
         if user is None:
             raise ValueError("Utilisateur introuvable.")
 
+        # 2. Convertir en UserResponse
         return UserMapper.to_response(user)
+
+    async def get_all_users(self) -> list[UserResponse]:
+
+        # 1. Récupérer tous les utilisateurs
+        users = await self.repository.get_all()
+
+        # 2. Convertir chaque utilisateur en UserResponse
+        return [
+            UserMapper.to_response(user)
+            for user in users
+        ]
+
+    
+    async def delete_user(self, user_id: UUID) -> None:
+        user = await self.repository.get_by_id(user_id)
+
+        if user is None:
+            raise ValueError("Utilisateur introuvable.")
+
+        try:
+            await self.repository.delete(user)
+            await self.db.commit()
+
+        except Exception:
+            await self.db.rollback()
+            raise

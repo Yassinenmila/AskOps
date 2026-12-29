@@ -2,14 +2,12 @@
 from datetime import datetime, timedelta, timezone
 
 from pwdlib import PasswordHash
-from jose import jwt
+import jwt
 
 from app.core.config import settings
 
 
-# =========================
 # PASSWORD HASHING
-# =========================
 
 password_hash = PasswordHash.recommended()
 
@@ -28,26 +26,31 @@ def verify_password(
     )
 
 
-# =========================
 # JWT TOKEN
-# =========================
 
-def create_access_token(data: dict) -> str:
+def create_access_token(
+    data: dict,
+    roles: list[str]
+) -> str:
+
+    now = datetime.now(timezone.utc)
+
+    expire = now + timedelta(
+        minutes=settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES
+    )
 
     to_encode = data.copy()
 
-    expire = datetime.now(timezone.utc) + timedelta(
-        minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
-    )
-
     to_encode.update({
-        "exp": expire
+        "iat": now,
+        "exp": expire,
+        "roles": roles
     })
 
     encoded_jwt = jwt.encode(
         to_encode,
-        settings.SECRET_KEY,
-        algorithm=settings.ALGORITHM
+        settings.JWT_SECRET_KEY,
+        algorithm=settings.JWT_ALGORITHM
     )
 
     return encoded_jwt

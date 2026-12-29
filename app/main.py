@@ -12,11 +12,13 @@ from app.models.queries.router import router as queries_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+
     print("AskOps API started")
 
     yield
 
     await engine.dispose()
+
     print("AskOps API stopped")
 
 
@@ -32,21 +34,13 @@ app = FastAPI(
 
 
 # API ROUTERS
-app.include_router(
-    auth_router,
-    prefix="/api/v1"
-)
 
-app.include_router(
-    users_router,
-    prefix="/api/v1"
-)
+app.include_router(auth_router, prefix="/api/v1")
+app.include_router(users_router, prefix="/api/v1")
+app.include_router(queries_router, prefix="/api/v1")
 
-app.include_router(
-    queries_router,
-    prefix="/api/v1"
-)
 
+# HEALTH CHECKS
 
 @app.get("/", tags=["Health"])
 async def root():
