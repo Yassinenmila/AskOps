@@ -40,3 +40,4 @@ uvicorn
 uvloop
 watchfiles
 websockets
+python-jose[cryptography]
